@@ -468,3 +468,17 @@ p { margin: 0 0 var(--s-4); }
 @media (max-width: 640px) { .map-wrap { aspect-ratio: auto; min-height: 420px; } .map-wrap.is-loaded { aspect-ratio: 4/3; min-height: 0; } }
 .link-btn { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; min-height: 24px; }
 .link-btn:hover { color: var(--sun-400); }
+
+/* Hero d'accueil : titre centré */
+.hero { align-items: center; }
+.hero::after {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 50%, rgba(15,42,31,.62) 0%, rgba(15,42,31,.35) 60%, rgba(15,42,31,.2) 100%),
+    linear-gradient(180deg, rgba(15,42,31,.5) 0%, rgba(15,42,31,0) 25%, rgba(15,42,31,0) 70%, rgba(15,42,31,.85) 100%);
+}
+.hero__inner { text-align: center; display: flex; flex-direction: column; align-items: center; padding-block: calc(var(--header-h) + 48px) clamp(40px, 6vw, 72px); }
+.hero h1 { max-width: 16ch; margin-inline: auto; font-size: clamp(2.8rem, 7.4vw, 6.2rem); }
+.hero__lead { margin-inline: auto; }
+.hero .hero__actions { justify-content: center; }
+.hero__facts { justify-content: center; width: 100%; }
+@media (max-width: 520px) { .hero .hero__actions .btn { width: 100%; } .hero__facts { flex-direction: column; align-items: center; } }
