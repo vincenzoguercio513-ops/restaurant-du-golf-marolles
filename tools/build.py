@@ -79,9 +79,9 @@ def head(title, desc, path, extra=""):
 <meta property="og:image" content="{R['site_url']}/assets/img/terrasse-golf.webp">
 <meta property="og:locale" content="fr_FR">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONTS}">
+
+
+<link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/styles.css">
 {extra}
 <script>document.documentElement.classList.remove('no-js');</script>
@@ -120,7 +120,7 @@ def header(active, solid=False):
 
 
 def footer(show_fab=True):
-    hours_short = "Lun – Ven : 8h – 18h<br>Sam – Dim : 8h – 19h30"
+    hours_short = "Du lundi au vendredi : 8h à 18h<br>Samedi et dimanche : 8h à 19h30"
     fab = (f'<a class="fab-carte" href="carte.html" data-fab>{icon("book")}Voir la carte</a>' if show_fab else "")
     return f"""<footer class="site-footer">
   <div class="container">
@@ -149,7 +149,8 @@ def footer(show_fab=True):
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> Le Restaurant du Golf · ASJ Marolles · SIRET 948 665 401 00014</span>
+      <span>© <span data-year>2026</span> Le Restaurant du Golf, ASJ Marolles, SIRET 948 665 401 00014</span>
+      <span>Ce site ne dépose aucun cookie. La carte Google Maps ne se charge qu'avec votre accord. <button class="link-btn" type="button" data-map-revoke>Retirer mon accord Google Maps</button></span>
       <span>Les photos des plats sont des illustrations non contractuelles.</span>
     </div>
   </div>
@@ -184,7 +185,7 @@ def jsonld():
 def hours_table():
     def fmt(t):
         return t.replace(":", "h").replace("h00", "h").lstrip("0")
-    rows = "".join(f'<tr data-day="{i}" data-open="{o}" data-close="{c}"><th scope="row">{d}</th><td>{fmt(o)} – {fmt(c)}</td></tr>'
+    rows = "".join(f'<tr data-day="{i}" data-open="{o}" data-close="{c}"><th scope="row">{d}</th><td>{fmt(o)} à {fmt(c)}</td></tr>'
                    for i, (d, o, c) in enumerate(HOURS))
     return f'<table class="hours"><caption class="sr-only">Horaires d\'ouverture</caption><tbody>{rows}</tbody></table>'
 
@@ -195,7 +196,7 @@ def build_index():
     for t, d, p, img, tag, wide in SIGNATURES:
         sig += f"""
         <article class="dish-card{' dish-card--wide' if wide else ''} reveal">
-          <div class="dish-card__media"><img src="{img}" alt="{e(t)}" loading="lazy" width="900" height="600"><span class="dish-card__tag">{e(tag)}</span></div>
+          <div class="dish-card__media"><img src="{img}" alt="{e(t)}" loading="lazy" width="900" height="600"></div>
           <div class="dish-card__body">
             <div class="dish-card__top"><h3>{e(t)}</h3><span class="price">{p} €</span></div>
             <p>{e(d)}</p>
@@ -205,7 +206,7 @@ def build_index():
     cocktails = next(c for c in DRINKS if c["id"] == "cocktails")["items"][:6]
     ck = "".join(f"<li><b>{e(n)}</b><small>{e(d)}</small></li>" for n, d, *_ in cocktails)
 
-    html = head("Le Restaurant du Golf — Brasserie & terrasse à Marolles-en-Brie",
+    html = head("Le Restaurant du Golf, brasserie et terrasse à Marolles-en-Brie",
                 "Brasserie du golf de Marolles-en-Brie : burgers, grillades, salades, pâtes et desserts maison, servis en terrasse face au parcours. Ouvert 7j/7 dès 8h. Réservation au 01 45 95 52 02.",
                 "", jsonld() + '\n<link rel="preload" as="image" href="assets/img/terrasse-golf.webp">')
     html += "<body>\n" + header("home")
@@ -214,12 +215,12 @@ def build_index():
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__media"><img src="assets/img/terrasse-golf.webp" alt="La terrasse du restaurant, tables dressées sous les parasols face au parcours de golf" width="1600" height="1200" fetchpriority="high"></div>
     <div class="container hero__inner">
-      <span class="hero__eyebrow"><span class="dot" aria-hidden="true"></span><span data-open-status>Ouvert 7 jours sur 7 dès 8h</span></span>
-      <h1 id="hero-title"><span class="script">Bienvenue au</span>Restaurant du Golf</h1>
+      <p class="hero__status" data-open-status>Ouvert 7 jours sur 7 dès 8h</p>
+      <h1 id="hero-title">Le Restaurant du Golf</h1>
       <p class="hero__lead">Une brasserie conviviale au cœur du golf de Marolles-en-Brie. Cuisine d'ici ou d'ailleurs, cocktails maison et grande terrasse à l'ombre des arbres, face au parcours.</p>
       <div class="hero__actions">
         <a class="btn btn--accent" href="carte.html">{icon('book')}Découvrir la carte</a>
-        <a class="btn btn--ghost" href="tel:{R['phone_tel']}">{icon('phone')}Réserver · {R['phone_display']}</a>
+        <a class="btn btn--ghost" href="tel:{R['phone_tel']}">{icon('phone')}Réserver au {R['phone_display']}</a>
       </div>
       <ul class="hero__facts">
         <li>{icon('sun')}Terrasse au bord du green</li>
@@ -234,22 +235,20 @@ def build_index():
       <div class="photo-stack reveal">
         <img class="p1" src="assets/img/terrasse-ete.webp" alt="Clients déjeunant en terrasse sous les parasols en été" loading="lazy" width="1200" height="1600">
         <img class="p2" src="assets/img/dishes/golf2.webp" alt="Balle de golf au bord du trou sur le green" loading="lazy" width="900" height="600">
-        <div class="badge-round" aria-hidden="true"><strong>7j/7</strong>dès 8h</div>
       </div>
       <div class="reveal">
-        <span class="kicker">Le lieu</span>
-        <h2>Le club-house où l'on vient <span class="em">pour bien manger</span></h2>
+        <h2 id="lieu-title">Le club-house où l'on vient pour bien manger</h2>
         <p class="lead">Golfeurs après leur partie, familles du dimanche, collègues du midi : ici, tout le monde se retrouve autour d'une cuisine de brasserie généreuse, du café du matin jusqu'à l'apéritif.</p>
-        <p>Côté assiette, des classiques bien faits — entrecôte sauce béarnaise, fish and chips, burgers, croques au pain Poilâne — et des desserts maison. Côté cadre, une salle lumineuse ouverte sur la verdure et une terrasse ombragée où l'on regarde passer les voiturettes.</p>
+        <p>Côté assiette, des classiques bien faits : entrecôte sauce béarnaise, fish and chips, burgers, croques au pain Poilâne, et des desserts maison. Côté cadre, une salle lumineuse ouverte sur la verdure et une terrasse ombragée où l'on regarde passer les voiturettes.</p>
         <ul class="features">
-          <li><span class="ico">{icon('sun')}</span><span>Terrasse<small>À l'ombre des grands arbres</small></span></li>
-          <li><span class="ico">{icon('users')}</span><span>Événements privés<small>Anniversaires, réceptions</small></span></li>
-          <li><span class="ico">{icon('heart')}</span><span>Réceptions de mariage<small>Un cadre verdoyant</small></span></li>
-          <li><span class="ico">{icon('access')}</span><span>Accessible PMR<small>Plain-pied</small></span></li>
-          <li><span class="ico">{icon('car')}</span><span>Parking en libre-service<small>Gratuit, sur place</small></span></li>
-          <li><span class="ico">{icon('wifi')}</span><span>Wi-Fi gratuit<small>Pour les pauses connectées</small></span></li>
+          <li><span>Terrasse<small>À l'ombre des grands arbres</small></span></li>
+          <li><span>Événements privés<small>Anniversaires, réceptions</small></span></li>
+          <li><span>Réceptions de mariage<small>Un cadre verdoyant</small></span></li>
+          <li><span>Accessible PMR<small>Plain-pied</small></span></li>
+          <li><span>Parking en libre-service<small>Gratuit, sur place</small></span></li>
+          <li><span>Wi-Fi gratuit<small>Pour les pauses connectées</small></span></li>
         </ul>
-        <a class="btn btn--outline" href="carte.html">Parcourir la carte {icon('arrow')}</a>
+        <a class="btn btn--outline" href="carte.html">Parcourir la carte</a>
       </div>
     </div>
   </section>
@@ -258,7 +257,6 @@ def build_index():
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="kicker">Nos incontournables</span>
           <h2 id="sig-title">Les assiettes qu'on vous recommande</h2>
           <p class="lead">Une sélection de la carte, à savourer en salle ou en terrasse.</p>
         </div>
@@ -272,7 +270,6 @@ def build_index():
   <section class="section band" id="happy-hour" aria-labelledby="hh-title" style="padding-top:0">
     <div class="container hh">
       <div class="reveal">
-        <span class="kicker">Happy hour</span>
         <h2 id="hh-title">Cocktails en semaine, de 15h à 19h</h2>
         <p class="lead">Après le parcours ou après le bureau, nos cocktails maison se dégustent en terrasse.</p>
         <div class="hh__prices">
@@ -280,7 +277,7 @@ def build_index():
           <div class="pill-price"><span>Virgin 20 cl</span><strong>5,90 €</strong></div>
         </div>
         <ul class="cocktail-list">{ck}</ul>
-        <a class="btn btn--ghost" href="carte.html#cocktails">Voir la carte du bar {icon('arrow')}</a>
+        <a class="btn btn--ghost" href="carte.html#cocktails">Voir la carte du bar</a>
       </div>
       <div class="hh__img reveal"><img src="assets/img/dishes/mojito.webp" alt="Mojito frais au citron vert et à la menthe" loading="lazy" width="720" height="900"></div>
     </div>
@@ -289,7 +286,7 @@ def build_index():
   <section class="section" aria-labelledby="gal-title">
     <div class="container">
       <div class="section-head">
-        <div><span class="kicker">Galerie</span><h2 id="gal-title">Entre fairway et terrasse</h2></div>
+        <div><h2 id="gal-title">Entre fairway et terrasse</h2></div>
       </div>
       <div class="gallery">
         <figure class="g-wide g-tall reveal"><img src="assets/img/terrasse-golf.webp" alt="Tables nappées de bordeaux sur la terrasse, golfeurs en arrière-plan" loading="lazy"><figcaption>La terrasse</figcaption></figure>
@@ -303,7 +300,7 @@ def build_index():
   <section class="section" id="infos" aria-labelledby="infos-title" style="padding-top:0">
     <div class="container">
       <div class="section-head">
-        <div><span class="kicker">Infos pratiques</span><h2 id="infos-title">Horaires, accès &amp; contact</h2></div>
+        <div><h2 id="infos-title">Horaires, accès &amp; contact</h2></div>
       </div>
       <div class="info-grid">
         <div class="card reveal">
@@ -330,8 +327,16 @@ def build_index():
           </ul>
         </div>
       </div>
-      <div class="map-wrap reveal">
-        <iframe title="Plan d'accès au Restaurant du Golf, Marolles-en-Brie" src="{MAPS_EMBED}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="map-wrap reveal" data-map data-src="{MAPS_EMBED}">
+        <div class="map-consent">
+          <h3>Plan d'accès</h3>
+          <p>Ce plan est fourni par Google Maps. En l'affichant, vous acceptez que Google dépose des cookies et reçoive votre adresse IP, selon sa <a href="https://policies.google.com/privacy?hl=fr" target="_blank" rel="noopener">politique de confidentialité</a>. Rien n'est chargé tant que vous n'avez pas accepté.</p>
+          <div class="map-consent__actions">
+            <button class="btn" type="button" data-map-accept>{icon('pin')}Accepter et afficher la carte</button>
+            <a class="btn btn--outline" href="{MAPS_LINK}" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>
+          </div>
+          <p class="map-consent__note">{e(ADDRESS)}</p>
+        </div>
       </div>
     </div>
   </section>
@@ -339,7 +344,6 @@ def build_index():
   <section class="container" aria-labelledby="cta-title">
     <div class="cta reveal">
       <img src="assets/img/dishes/entrecote.webp" alt="" loading="lazy">
-      <span class="kicker" style="color:var(--sun-400)">On vous garde une table ?</span>
       <h2 id="cta-title">Réservez votre table au Restaurant du Golf</h2>
       <p>Déjeuner, goûter en terrasse ou apéritif au coucher du soleil : un coup de fil suffit.</p>
       <div class="hero__actions">
@@ -359,13 +363,13 @@ def item_html(it):
     name, desc, price = it[0], it[1], it[2]
     img = it[3] if len(it) > 3 else ""
     badge = it[4] if len(it) > 4 else ""
-    b = f'<span class="menu-item__badge">{e(badge)}</span>' if badge else ""
+    b = ""
     thumb = f'<img class="menu-item__thumb" src="{img}" alt="" loading="lazy" width="64" height="64">' if img else ""
     d = f'<p class="menu-item__desc">{e(desc)}</p>' if desc else ""
-    pr = price if price == "—" else f"{price} €"
+    pr = f"{price} €"
     return (f'<li class="menu-item{"" if img else " no-thumb"}" data-search="{e((name + " " + desc).lower())}">{thumb}<div>'
             f'<div class="menu-item__row"><span class="menu-item__name">{e(name)}{b}</span>'
-            f'<span class="menu-item__dots" aria-hidden="true"></span><span class="menu-item__price">{pr}</span></div>{d}</div></li>')
+            f'<span class="menu-item__price">{pr}</span></div>{d}</div></li>')
 
 
 def section_html(cat, show_img=True):
@@ -377,7 +381,7 @@ def section_html(cat, show_img=True):
     return f"""
     <section class="menu-section container" id="{cat['id']}" aria-labelledby="t-{cat['id']}" data-menu-section>
       <div class="menu-section__head">
-        <div><span class="kicker">{e(cat['kicker'])}</span><h2 id="t-{cat['id']}">{e(cat['title'])}</h2></div>
+        <div><h2 id="t-{cat['id']}">{e(cat['title'])}</h2></div>
         {note}
       </div>
       <div class="menu-layout{'' if has_img else ' menu-layout--noimg'}">
@@ -397,14 +401,14 @@ def build_carte():
     kids = f"""
     <section class="menu-section container" id="enfants" aria-labelledby="t-enfants" data-menu-section>
       <div class="kids">
-        <div><span class="kicker" style="color:var(--sun-400)">Pour les petits golfeurs</span><h3 id="t-enfants" style="font-size:2rem">Menu enfant · {KIDS['price']} €</h3><p>{e(KIDS['note'])}.</p></div>
+        <div><h3 id="t-enfants" style="font-size:2rem">Menu enfant, {KIDS['price']} €</h3><p>{e(KIDS['note'])}.</p></div>
         <ul>{kids_items}</ul>
       </div>
     </section>"""
     sweets = "".join(section_html(c) for c in FOOD[7:])
     drinks = "".join(section_html(c) for c in DRINKS)
 
-    html = head("La carte — Le Restaurant du Golf, Marolles-en-Brie",
+    html = head("La carte du Restaurant du Golf, Marolles-en-Brie",
                 "La carte complète du Restaurant du Golf : entrées, club, salades, plats, burgers, pâtes, desserts, menu enfant, cocktails, vins et boissons. Prix et descriptions.",
                 "carte.html", jsonld())
     html += "<body>\n" + header("carte", solid=True)
@@ -413,7 +417,6 @@ def build_carte():
   <section class="page-hero" aria-labelledby="carte-title">
     <img src="assets/img/dishes/planche.webp" alt="" width="900" height="601">
     <div class="container">
-      <span class="kicker">Brasserie du golf</span>
       <h1 id="carte-title">La carte</h1>
       <p>Des classiques de brasserie aux assiettes d'ailleurs, des cocktails maison aux desserts du jour. Les plats du jour sont à l'ardoise.</p>
       <div class="page-hero__actions">
@@ -443,7 +446,6 @@ def build_carte():
   <section class="section container" id="carte-papier" aria-labelledby="papier-title">
     <div class="print-card">
       <div>
-        <span class="kicker">À emporter partout</span>
         <h2 id="papier-title">La carte papier du restaurant</h2>
         <p class="lead">La version imprimable de la carte, telle que vous la trouverez sur nos tables.</p>
         <div class="hero__actions">

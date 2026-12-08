@@ -142,6 +142,38 @@
     });
   }
 
+  /* --- Google Maps : rien n'est chargé sans accord explicite --- */
+  var KEY = 'rdg-consent-gmaps';
+  function getConsent() { try { return localStorage.getItem(KEY) === 'oui'; } catch (e) { return false; } }
+  function setConsent(v) { try { v ? localStorage.setItem(KEY, 'oui') : localStorage.removeItem(KEY); } catch (e) {} }
+  var mapBox = document.querySelector('[data-map]');
+  function loadMap() {
+    if (!mapBox || mapBox.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = mapBox.dataset.src;
+    f.title = "Plan d'accès au Restaurant du Golf, Marolles-en-Brie";
+    f.loading = 'lazy';
+    f.referrerPolicy = 'no-referrer-when-downgrade';
+    mapBox.appendChild(f);
+    mapBox.classList.add('is-loaded');
+  }
+  if (mapBox) {
+    if (getConsent()) loadMap();
+    var accept = mapBox.querySelector('[data-map-accept]');
+    if (accept) accept.addEventListener('click', function () { setConsent(true); loadMap(); });
+  }
+  document.querySelectorAll('[data-map-revoke]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setConsent(false);
+      if (mapBox) {
+        var f = mapBox.querySelector('iframe');
+        if (f) f.remove();
+        mapBox.classList.remove('is-loaded');
+      }
+      btn.textContent = 'Accord retiré';
+    });
+  });
+
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = new Date().getFullYear();
 })();
