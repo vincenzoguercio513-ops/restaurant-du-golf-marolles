@@ -336,18 +336,6 @@ p { margin: 0 0 var(--s-4); }
 .site-footer .brand { color: var(--cream-50); margin-bottom: var(--s-4); }
 .footer-bottom { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid rgba(251,246,230,.14); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); font-size: .88rem; color: rgba(251,246,230,.6); }
 
-/* ---------- Bouton flottant "La carte" ---------- */
-.fab-carte {
-  position: fixed; right: 20px; bottom: 20px; z-index: 90;
-  display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 22px 0 18px; border-radius: 999px;
-  background: var(--accent); color: var(--on-accent); font-weight: 800; text-decoration: none; font-size: 1.02rem;
-  box-shadow: 0 14px 30px -10px rgba(15,42,31,.55), 0 0 0 4px rgba(251,246,230,.65);
-  transition: transform var(--dur) var(--ease-out), opacity var(--dur);
-}
-.fab-carte:hover { transform: translateY(-3px) scale(1.02); }
-.fab-carte .icon { width: 22px; height: 22px; }
-.fab-carte.is-hidden { opacity: 0; transform: translateY(20px); pointer-events: none; }
-@media (max-width: 520px) { .fab-carte { right: 16px; bottom: 16px; } }
 
 /* ==========================================================
    PAGE CARTE
@@ -482,3 +470,26 @@ p { margin: 0 0 var(--s-4); }
 .hero .hero__actions { justify-content: center; }
 .hero__facts { justify-content: center; width: 100%; }
 @media (max-width: 520px) { .hero .hero__actions .btn { width: 100%; } .hero__facts { flex-direction: column; align-items: center; } }
+
+/* En-tête au défilement : verre vert translucide, plus fin */
+.site-header { transition: background-color var(--dur) var(--ease-out), height var(--dur) var(--ease-out), box-shadow var(--dur); }
+.site-header.is-solid, .site-header--solid {
+  background: rgba(15, 42, 31, .58);
+  color: #fff;
+  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  backdrop-filter: saturate(1.4) blur(16px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .08), 0 10px 30px -18px rgba(0, 0, 0, .5);
+}
+.site-header.is-solid { height: 62px; }
+.site-header.is-solid .brand__mark { width: 36px; height: 36px; }
+.site-header .brand__mark { transition: width var(--dur) var(--ease-out), height var(--dur) var(--ease-out); }
+.site-header.is-solid .nav__link:hover, .site-header--solid .nav__link:hover { background: rgba(255, 255, 255, .12); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header.is-solid, .site-header--solid { background: rgba(15, 42, 31, .94); }
+}
+@media (max-width: 960px) {
+  .nav { inset: 62px 0 auto 0; }
+  .site-header--solid .nav { inset: var(--header-h) 0 auto 0; }
+}
+.text-link { color: var(--sun-400); font-weight: 700; text-underline-offset: 4px; display: inline-block; padding: 10px 0; }
+.text-link:hover { color: #f0c766; }

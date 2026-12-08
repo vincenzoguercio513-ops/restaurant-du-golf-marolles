@@ -119,9 +119,8 @@ def header(active, solid=False):
 """
 
 
-def footer(show_fab=True):
+def footer():
     hours_short = "Du lundi au vendredi : 8h à 18h<br>Samedi et dimanche : 8h à 19h30"
-    fab = (f'<a class="fab-carte" href="carte.html" data-fab>{icon("book")}Voir la carte</a>' if show_fab else "")
     return f"""<footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
@@ -155,7 +154,6 @@ def footer(show_fab=True):
     </div>
   </div>
 </footer>
-{fab}
 <script src="assets/js/main.js" defer></script>
 </body>
 </html>
@@ -248,7 +246,6 @@ def build_index():
           <li><span>Parking en libre-service<small>Gratuit, sur place</small></span></li>
           <li><span>Wi-Fi gratuit<small>Pour les pauses connectées</small></span></li>
         </ul>
-        <a class="btn btn--outline" href="carte.html">Parcourir la carte</a>
       </div>
     </div>
   </section>
@@ -277,7 +274,7 @@ def build_index():
           <div class="pill-price"><span>Virgin 20 cl</span><strong>5,90 €</strong></div>
         </div>
         <ul class="cocktail-list">{ck}</ul>
-        <a class="btn btn--ghost" href="carte.html#cocktails">Voir la carte du bar</a>
+        <a class="text-link" href="carte.html#cocktails">Tous les cocktails, vins et boissons</a>
       </div>
       <div class="hh__img reveal"><img src="assets/img/dishes/mojito.webp" alt="Mojito frais au citron vert et à la menthe" loading="lazy" width="720" height="900"></div>
     </div>
@@ -348,7 +345,6 @@ def build_index():
       <p>Déjeuner, goûter en terrasse ou apéritif au coucher du soleil : un coup de fil suffit.</p>
       <div class="hero__actions">
         <a class="btn btn--accent" href="tel:{R['phone_tel']}">{icon('phone')}{R['phone_display']}</a>
-        <a class="btn btn--ghost" href="carte.html">{icon('book')}Voir la carte</a>
       </div>
     </div>
   </section>
@@ -459,7 +455,7 @@ def build_carte():
   </section>
 </main>
 """
-    html += footer(show_fab=False)
+    html += footer()
     (ROOT / "carte.html").write_text(html, encoding="utf-8")
 
 
