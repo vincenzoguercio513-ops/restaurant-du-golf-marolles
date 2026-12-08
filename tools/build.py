@@ -36,6 +36,8 @@ ICONS = {
     "download": '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
     "arrow": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     "coffee": '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/>',
+    "utensils": '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+    "cloche": '<path d="M3 20a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1Z"/><path d="M20 16a8 8 0 1 0-16 0"/><path d="M12 4v4"/><path d="M10 4h4"/>',
     "route": '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
 }
 
@@ -217,7 +219,7 @@ def build_index():
       <h1 id="hero-title">Le Restaurant du Golf</h1>
       <p class="hero__lead">Une brasserie conviviale au cœur du golf de Marolles-en-Brie. Cuisine d'ici ou d'ailleurs, cocktails maison et grande terrasse à l'ombre des arbres, face au parcours.</p>
       <div class="hero__actions">
-        <a class="btn btn--accent" href="carte.html">{icon('book')}Découvrir la carte</a>
+        <a class="btn btn--accent" href="carte.html">{icon('utensils')}Découvrir la carte</a>
         <a class="btn btn--ghost" href="tel:{R['phone_tel']}">{icon('phone')}Réserver au {R['phone_display']}</a>
       </div>
       <ul class="hero__facts">
@@ -257,7 +259,7 @@ def build_index():
           <h2 id="sig-title">Les assiettes qu'on vous recommande</h2>
           <p class="lead">Une sélection de la carte, à savourer en salle ou en terrasse.</p>
         </div>
-        <a class="btn btn--accent" href="carte.html">{icon('book')}Toute la carte</a>
+        <a class="btn btn--accent" href="carte.html">{icon('cloche')}Toute la carte</a>
       </div>
       <div class="dish-grid">{sig}
       </div>
