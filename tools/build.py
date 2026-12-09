@@ -74,6 +74,7 @@ def head(title, desc, path, extra=""):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#163a2b">
+<meta name="format-detection" content="telephone=no, address=no, email=no, date=no">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="restaurant">
 <meta property="og:title" content="{e(title)}">
