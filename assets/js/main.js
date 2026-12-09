@@ -44,31 +44,46 @@
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && nav.classList.contains('is-open')) { closeNav(); toggle.focus(); } });
   }
 
-  /* --- Effets lents sur quelques photos (uniquement visibles à l'écran) --- */
-  var slows = document.querySelectorAll('.slow');
-  if ('IntersectionObserver' in window && !reduce) {
-    var so2 = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        en.target.classList.toggle('is-playing', en.isIntersecting);
-        if (en.isIntersecting) en.target.classList.add('is-seen');
-      });
-    }, { threshold: 0.15 });
-    slows.forEach(function (el) { so2.observe(el); });
-  } else {
-    slows.forEach(function (el) { el.classList.add('is-seen'); });
+  /* --- Photos qui bougent au défilement : chaque type a son mouvement --- */
+  var FX = {
+    'kb-up':        function (t) { return 'translate3d(0,' + (t * -9) + '%,0) scale(1.2)'; },
+    'kb-in':        function (t) { return 'scale(' + (1.04 + (t + 1) * 0.09) + ')'; },
+    'kb-out':       function (t) { return 'scale(' + (1.24 - (t + 1) * 0.1) + ')'; },
+    'kb-left':      function (t) { return 'translate3d(' + (t * -7) + '%,0,0) scale(1.18)'; },
+    'kb-right':     function (t) { return 'translate3d(' + (t * 7) + '%,0,0) scale(1.18)'; },
+    'slow--drift':  function (t) { return 'translate3d(' + (t * -4) + '%,' + (t * -7) + '%,0) scale(1.2)'; },
+    'slow--pan':    function (t) { return 'translate3d(' + (t * -6) + '%,0,0) scale(1.16)'; },
+    'slow--settle': function (t) { return 'scale(' + (1.25 - (t + 1) * 0.12) + ')'; },
+    'slow--breathe':function (t) { return 'translate3d(0,' + (Math.max(0, t) * 14) + '%,0) scale(1.15)'; }
+  };
+  var fxItems = [];
+  if (!reduce) {
+    document.querySelectorAll('.slow').forEach(function (box) {
+      var img = box.querySelector('img');
+      if (!img) return;
+      for (var k in FX) {
+        if (box.classList.contains(k)) { fxItems.push({ box: box, img: img, fn: FX[k] }); break; }
+      }
+    });
+    if (fxItems.length) document.documentElement.classList.add('fx-scroll');
   }
-  var par = document.querySelector('[data-parallax]');
-  if (par && !reduce) {
-    var ticking = false;
-    var move = function () {
-      var r = par.parentElement.getBoundingClientRect();
-      var mid = r.top + r.height / 2 - window.innerHeight / 2;
-      var y = Math.max(-16, Math.min(16, mid * -0.05));
-      par.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0) scale(1.1)';
-      ticking = false;
-    };
-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(move); } }, { passive: true });
-    move();
+  var fxTick = false;
+  function runFx() {
+    var vh = window.innerHeight;
+    fxItems.forEach(function (it) {
+      var r = it.box.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      /* t va de -1 (la photo entre par le bas) à 1 (elle sort par le haut) */
+      var p = (vh - r.top) / (vh + r.height);
+      var t = Math.max(-1, Math.min(1, p * 2 - 1));
+      it.img.style.transform = it.fn(t);
+    });
+    fxTick = false;
+  }
+  if (fxItems.length) {
+    window.addEventListener('scroll', function () { if (!fxTick) { fxTick = true; requestAnimationFrame(runFx); } }, { passive: true });
+    window.addEventListener('resize', runFx);
+    runFx();
   }
 
   /* --- Apparition au scroll --- */

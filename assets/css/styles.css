@@ -611,3 +611,7 @@ a, a:visited { -webkit-tap-highlight-color: rgba(233, 185, 74, .25); }
 @keyframes kbLeft  { from { transform: scale(1.1) translateX(3%); }     to { transform: scale(1.1) translateX(-3%); } }
 @keyframes kbRight { from { transform: scale(1.1) translateX(-3%); }    to { transform: scale(1.1) translateX(3%); } }
 @keyframes kbUp    { from { transform: scale(1.1) translateY(2.6%); }   to { transform: scale(1.1) translateY(-2.6%); } }
+
+/* Mouvements liés au défilement : on coupe les boucles, le JS pilote la position */
+.fx-scroll .slow img { animation: none !important; transition: transform 120ms linear; will-change: transform; }
+.fx-scroll .slow--settle img { transition: transform 120ms linear; }
