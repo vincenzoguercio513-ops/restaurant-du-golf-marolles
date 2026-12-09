@@ -567,3 +567,35 @@ a, a:visited { -webkit-tap-highlight-color: rgba(233, 185, 74, .25); }
 @media (prefers-reduced-motion: reduce) {
   .slow img, .p1-wrap img { animation: none !important; transform: none !important; transition: none !important; }
 }
+
+/* ==========================================================
+   Mouvements lents discrets (quelques pour cent, très longs)
+   Chaque variante a son sens et sa durée, pour ne pas bouger en même temps.
+   ========================================================== */
+.p2-wrap { overflow: hidden; border-radius: var(--radius-lg); }
+.p2-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; border: 0; }
+.p1-wrap img { transform: none; }
+
+.kb-in img    { animation: kbIn 18s ease-in-out infinite alternate; }
+.kb-out img   { animation: kbOut 21s ease-in-out infinite alternate; }
+.kb-left img  { animation: kbLeft 24s ease-in-out infinite alternate; }
+.kb-right img { animation: kbRight 20s ease-in-out infinite alternate; }
+.kb-up img    { animation: kbUp 23s ease-in-out infinite alternate; }
+
+/* Décalages pour que deux photos voisines ne soient jamais synchronisées */
+.dish-card:nth-child(2) .slow img { animation-delay: -6s; }
+.dish-card:nth-child(3) .slow img { animation-delay: -11s; }
+.dish-card:nth-child(4) .slow img { animation-delay: -3s; }
+.dish-card:nth-child(5) .slow img { animation-delay: -14s; }
+.dish-card:nth-child(6) .slow img { animation-delay: -8s; }
+.p2-wrap img { animation-delay: -9s; }
+
+@keyframes kbIn    { from { transform: scale(1); }                         to { transform: scale(1.06); } }
+@keyframes kbOut   { from { transform: scale(1.07); }                      to { transform: scale(1); } }
+@keyframes kbLeft  { from { transform: scale(1.06) translateX(1.6%); }     to { transform: scale(1.06) translateX(-1.6%); } }
+@keyframes kbRight { from { transform: scale(1.06) translateX(-1.6%); }    to { transform: scale(1.06) translateX(1.6%); } }
+@keyframes kbUp    { from { transform: scale(1.06) translateY(1.4%); }     to { transform: scale(1.06) translateY(-1.4%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-in img, .kb-out img, .kb-left img, .kb-right img, .kb-up img { animation: none !important; }
+}

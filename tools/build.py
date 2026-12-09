@@ -194,10 +194,11 @@ def hours_table():
 # ------------------------------------------------------------------ INDEX
 def build_index():
     sig = ""
-    for t, d, p, img, tag, wide in SIGNATURES:
+    kbs = ["kb-in", "kb-left", "kb-up", "kb-out", "kb-right", "kb-in"]
+    for n, (t, d, p, img, tag, wide) in enumerate(SIGNATURES):
         sig += f"""
         <article class="dish-card{' dish-card--wide' if wide else ''}">
-          <div class="dish-card__media"><img src="{img}" alt="{e(t)}" loading="lazy" width="900" height="600"></div>
+          <div class="dish-card__media slow {kbs[n % len(kbs)]}"><img src="{img}" alt="{e(t)}" loading="lazy" width="900" height="600"></div>
           <div class="dish-card__body">
             <div class="dish-card__top"><h3>{e(t)}</h3><span class="price">{p} €</span></div>
             <p>{e(d)}</p>
@@ -234,8 +235,8 @@ def build_index():
   <section class="section" id="le-lieu" aria-labelledby="lieu-title">
     <div class="container split">
       <div class="photo-stack">
-        <div class="p1 p1-wrap"><img data-parallax src="assets/img/terrasse-ete.webp" alt="Clients déjeunant en terrasse sous les parasols en été" loading="lazy" width="1200" height="1600"></div>
-        <img class="p2" src="assets/img/dishes/golf2.webp" alt="Balle de golf au bord du trou sur le green" loading="lazy" width="900" height="600">
+        <div class="p1 p1-wrap slow kb-up"><img src="assets/img/terrasse-ete.webp" alt="Clients déjeunant en terrasse sous les parasols en été" loading="lazy" width="1200" height="1600"></div>
+        <div class="p2 p2-wrap slow kb-in"><img src="assets/img/dishes/golf2.webp" alt="Balle de golf au bord du trou sur le green" loading="lazy" width="900" height="600"></div>
       </div>
       <div>
         <h2 id="lieu-title">Le club-house où l'on vient pour bien manger</h2>
@@ -290,8 +291,8 @@ def build_index():
       <div class="gallery">
         <figure class="g-wide g-tall slow slow--pan"><img src="assets/img/terrasse-golf.webp" alt="Tables nappées de bordeaux sur la terrasse, golfeurs en arrière-plan" loading="lazy"><figcaption>La terrasse</figcaption></figure>
         <figure class="g-tall"><img src="assets/img/terrasse-ete.webp" alt="Déjeuner d'été en terrasse sous les parasols" loading="lazy"><figcaption>Les déjeuners d'été</figcaption></figure>
-        <figure ><img src="assets/img/dishes/golf1.webp" alt="Golfeur en plein swing sur le parcours" loading="lazy"><figcaption>Le parcours</figcaption></figure>
-        <figure ><img src="assets/img/dishes/vin.webp" alt="Verres de vin rouge levés pour trinquer" loading="lazy"><figcaption>Carte des vins</figcaption></figure>
+        <figure class="slow kb-right"><img src="assets/img/dishes/golf1.webp" alt="Golfeur en plein swing sur le parcours" loading="lazy"><figcaption>Le parcours</figcaption></figure>
+        <figure class="slow kb-out"><img src="assets/img/dishes/vin.webp" alt="Verres de vin rouge levés pour trinquer" loading="lazy"><figcaption>Carte des vins</figcaption></figure>
       </div>
     </div>
   </section>
@@ -370,10 +371,17 @@ def item_html(it):
             f'<span class="menu-item__price">{pr}</span></div>{d}</div></li>')
 
 
+_KB_CYCLE = ["kb-in", "kb-left", "kb-out", "kb-up", "kb-right"]
+_kb_i = [0]
+
+
 def section_html(cat, show_img=True):
     has_img = show_img and cat.get("img")
     note = f'<p class="menu-section__note">{e(cat["note"])}</p>' if cat.get("note") else ""
-    visual = (f'<figure class="menu-visual"><img src="{cat["img"]}" alt="{e(cat.get("caption", cat["title"]))}" loading="lazy">'
+    kb = _KB_CYCLE[_kb_i[0] % len(_KB_CYCLE)]
+    if has_img:
+        _kb_i[0] += 1
+    visual = (f'<figure class="menu-visual slow {kb}"><img src="{cat["img"]}" alt="{e(cat.get("caption", cat["title"]))}" loading="lazy">'
               f'<figcaption>{e(cat.get("caption", ""))}</figcaption></figure>') if has_img else ""
     items = "".join(item_html(i) for i in cat["items"])
     return f"""
