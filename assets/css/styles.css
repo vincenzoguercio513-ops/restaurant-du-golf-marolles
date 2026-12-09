@@ -500,3 +500,70 @@ a[x-apple-data-detectors], a[href^="x-apple-data-detectors:"] {
   font: inherit !important; font-weight: inherit !important; line-height: inherit !important;
 }
 a, a:visited { -webkit-tap-highlight-color: rgba(233, 185, 74, .25); }
+
+/* ==========================================================
+   Passe « sans tics » : formes plus sobres, moins d'effets
+   ========================================================== */
+:root { --radius-sm: 4px; --radius: 6px; --radius-lg: 8px; }
+.btn { border-radius: 6px; }
+.btn:hover { transform: none; box-shadow: none; }
+.btn--accent:hover { --btn-bg: #f0c766; }
+.btn:not(.btn--accent):not(.btn--ghost):not(.btn--outline):hover { --btn-bg: var(--fairway-700); }
+.nav__link, .chip, .search input { border-radius: 6px; }
+.tags li { border-radius: 4px; background: transparent; border: 1px solid var(--line); }
+.status { background: none !important; padding: 0; border-radius: 0; }
+.menu-item__thumb { border-radius: 4px; box-shadow: none; }
+.band::before { display: none; }
+.photo-stack img, .hh__img, .map-wrap, .menu-visual, .print-card img { box-shadow: none; }
+.photo-stack .p2 { border-width: 8px; }
+.dish-card { box-shadow: none; border: 1px solid rgba(255,255,255,.08); }
+.dish-card:hover { transform: none; box-shadow: none; }
+.dish-card:hover .dish-card__media img, .gallery figure:hover img { transform: none; }
+.card { box-shadow: none; }
+.card h3 { display: block; }
+.gallery figcaption { background: none; border-radius: 0; padding: 0; left: 14px; bottom: 12px; text-shadow: 0 1px 8px rgba(0,0,0,.6); font-size: .95rem; }
+.gallery figure::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(15,42,31,.65)); pointer-events: none; }
+.gallery figcaption { z-index: 1; }
+.site-footer h4 { font-family: var(--font-display); text-transform: none; letter-spacing: 0; font-size: 1.15rem; font-weight: 600; }
+.pill-price span { text-transform: none; letter-spacing: 0; font-size: .95rem; }
+.pill-price { border-radius: 6px; }
+.hero__facts { gap: var(--s-2) var(--s-5); }
+.hero__facts li + li::before { content: none; }
+.hero__facts li { font-weight: 500; }
+.features li { border-left-width: 2px; padding-left: 12px; font-weight: 600; }
+
+/* Bouton « Voir le menu » : libellé sur deux lignes */
+.btn--menu { padding: 10px 22px 10px 18px; min-height: 56px; text-align: left; gap: 12px; }
+.btn--menu span { display: flex; flex-direction: column; line-height: 1.15; }
+.btn--menu small { font-weight: 500; font-size: .8rem; opacity: .78; }
+.btn--menu .icon { width: 22px; height: 22px; }
+
+/* ==========================================================
+   Effets lents : un seul par photo, et différents à chaque fois
+   ========================================================== */
+.slow img { will-change: transform; }
+.slow:not(.is-playing) img { animation-play-state: paused !important; }
+
+/* Cocktail : dérive lente en diagonale */
+.slow--drift img { animation: slowDrift 22s ease-in-out infinite alternate; }
+@keyframes slowDrift { from { transform: scale(1.03) translate(0, 0); } to { transform: scale(1.1) translate(-2.5%, -2%); } }
+
+/* Grande photo de la galerie : travelling horizontal */
+.slow--pan img { animation: slowPan 34s ease-in-out infinite alternate; }
+@keyframes slowPan { from { transform: scale(1.12) translateX(-3.5%); } to { transform: scale(1.12) translateX(3.5%); } }
+
+/* Bandeau réservation : la photo se pose doucement à l'arrivée */
+.slow--settle img { transform: scale(1.16); transition: transform 7s cubic-bezier(.2,.7,.2,1); }
+.slow--settle.is-seen img { transform: scale(1); }
+
+/* Haut de la page carte : respiration très lente */
+.slow--breathe img { animation: slowBreathe 26s ease-in-out infinite alternate; }
+@keyframes slowBreathe { from { transform: scale(1); } to { transform: scale(1.07) translateY(-1%); } }
+
+/* Photo du lieu : léger décalage au défilement (géré en JS) */
+.p1-wrap { overflow: hidden; border-radius: var(--radius-lg); }
+.p1-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; transform: scale(1.1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .slow img, .p1-wrap img { animation: none !important; transform: none !important; transition: none !important; }
+}

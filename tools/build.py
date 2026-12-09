@@ -196,7 +196,7 @@ def build_index():
     sig = ""
     for t, d, p, img, tag, wide in SIGNATURES:
         sig += f"""
-        <article class="dish-card{' dish-card--wide' if wide else ''} reveal">
+        <article class="dish-card{' dish-card--wide' if wide else ''}">
           <div class="dish-card__media"><img src="{img}" alt="{e(t)}" loading="lazy" width="900" height="600"></div>
           <div class="dish-card__body">
             <div class="dish-card__top"><h3>{e(t)}</h3><span class="price">{p} €</span></div>
@@ -218,36 +218,36 @@ def build_index():
     <div class="container hero__inner">
       <p class="hero__status" data-open-status>Ouvert 7 jours sur 7 dès 8h</p>
       <h1 id="hero-title">Le Restaurant du Golf</h1>
-      <p class="hero__lead">Une brasserie conviviale au cœur du golf de Marolles-en-Brie. Cuisine d'ici ou d'ailleurs, cocktails maison et grande terrasse à l'ombre des arbres, face au parcours.</p>
+      <p class="hero__lead">La brasserie du golf de Marolles-en-Brie. On y mange une cuisine de brasserie, en salle ou sur la terrasse qui donne sur le parcours.</p>
       <div class="hero__actions">
-        <a class="btn btn--accent" href="carte.html">{icon('utensils')}Découvrir la carte</a>
+        <a class="btn btn--accent btn--menu" href="carte.html">{icon('utensils')}<span>Voir le menu<small>Plats, desserts et boissons</small></span></a>
         <a class="btn btn--ghost" href="tel:{R['phone_tel']}">{icon('phone')}Réserver au {R['phone_display']}</a>
       </div>
       <ul class="hero__facts">
-        <li>{icon('sun')}Terrasse au bord du green</li>
-        <li>{icon('car')}Parking gratuit</li>
-        <li>{icon('pin')}Mail de la Justice, Marolles-en-Brie</li>
+        <li>Terrasse au bord du green</li>
+        <li>Parking sur place</li>
+        <li>Mail de la Justice, Marolles-en-Brie</li>
       </ul>
     </div>
   </section>
 
   <section class="section" id="le-lieu" aria-labelledby="lieu-title">
     <div class="container split">
-      <div class="photo-stack reveal">
-        <img class="p1" src="assets/img/terrasse-ete.webp" alt="Clients déjeunant en terrasse sous les parasols en été" loading="lazy" width="1200" height="1600">
+      <div class="photo-stack">
+        <div class="p1 p1-wrap"><img data-parallax src="assets/img/terrasse-ete.webp" alt="Clients déjeunant en terrasse sous les parasols en été" loading="lazy" width="1200" height="1600"></div>
         <img class="p2" src="assets/img/dishes/golf2.webp" alt="Balle de golf au bord du trou sur le green" loading="lazy" width="900" height="600">
       </div>
-      <div class="reveal">
+      <div>
         <h2 id="lieu-title">Le club-house où l'on vient pour bien manger</h2>
-        <p class="lead">Golfeurs après leur partie, familles du dimanche, collègues du midi : ici, tout le monde se retrouve autour d'une cuisine de brasserie généreuse, du café du matin jusqu'à l'apéritif.</p>
+        <p class="lead">On y passe pour un café à 8h, on y revient le midi après sa partie, et on y reste pour l'apéritif en terrasse.</p>
         <p>Côté assiette, des classiques bien faits : entrecôte sauce béarnaise, fish and chips, burgers, croques au pain Poilâne, et des desserts maison. Côté cadre, une salle lumineuse ouverte sur la verdure et une terrasse ombragée où l'on regarde passer les voiturettes.</p>
         <ul class="features">
-          <li><span>Terrasse<small>À l'ombre des grands arbres</small></span></li>
-          <li><span>Événements privés<small>Anniversaires, réceptions</small></span></li>
-          <li><span>Réceptions de mariage<small>Un cadre verdoyant</small></span></li>
-          <li><span>Accessible PMR<small>Plain-pied</small></span></li>
-          <li><span>Parking en libre-service<small>Gratuit, sur place</small></span></li>
-          <li><span>Wi-Fi gratuit<small>Pour les pauses connectées</small></span></li>
+          <li>Terrasse ombragée</li>
+          <li>Événements privés</li>
+          <li>Réceptions de mariage</li>
+          <li>Accès PMR</li>
+          <li>Parking en libre-service</li>
+          <li>Wi-Fi gratuit</li>
         </ul>
       </div>
     </div>
@@ -257,10 +257,9 @@ def build_index():
     <div class="container">
       <div class="section-head">
         <div>
-          <h2 id="sig-title">Les assiettes qu'on vous recommande</h2>
-          <p class="lead">Une sélection de la carte, à savourer en salle ou en terrasse.</p>
+          <h2 id="sig-title">Quelques plats de la carte</h2>
         </div>
-        <a class="btn btn--accent" href="carte.html">{icon('cloche')}Toute la carte</a>
+        <a class="btn btn--accent" href="carte.html">{icon('cloche')}Voir tous les plats</a>
       </div>
       <div class="dish-grid">{sig}
       </div>
@@ -269,9 +268,9 @@ def build_index():
 
   <section class="section band" id="happy-hour" aria-labelledby="hh-title" style="padding-top:0">
     <div class="container hh">
-      <div class="reveal">
+      <div>
         <h2 id="hh-title">Cocktails en semaine, de 15h à 19h</h2>
-        <p class="lead">Après le parcours ou après le bureau, nos cocktails maison se dégustent en terrasse.</p>
+        <p class="lead">Six cocktails maison et deux sans alcool, servis en 20 cl.</p>
         <div class="hh__prices">
           <div class="pill-price"><span>Cocktail 20 cl</span><strong>7,90 €</strong></div>
           <div class="pill-price"><span>Virgin 20 cl</span><strong>5,90 €</strong></div>
@@ -279,20 +278,20 @@ def build_index():
         <ul class="cocktail-list">{ck}</ul>
         <a class="text-link" href="carte.html#cocktails">Tous les cocktails, vins et boissons</a>
       </div>
-      <div class="hh__img reveal"><img src="assets/img/dishes/mojito.webp" alt="Mojito frais au citron vert et à la menthe" loading="lazy" width="720" height="900"></div>
+      <div class="hh__img slow slow--drift"><img src="assets/img/dishes/mojito.webp" alt="Mojito frais au citron vert et à la menthe" loading="lazy" width="720" height="900"></div>
     </div>
   </section>
 
   <section class="section" aria-labelledby="gal-title">
     <div class="container">
       <div class="section-head">
-        <div><h2 id="gal-title">Entre fairway et terrasse</h2></div>
+        <div><h2 id="gal-title">Le lieu en photos</h2></div>
       </div>
       <div class="gallery">
-        <figure class="g-wide g-tall reveal"><img src="assets/img/terrasse-golf.webp" alt="Tables nappées de bordeaux sur la terrasse, golfeurs en arrière-plan" loading="lazy"><figcaption>La terrasse</figcaption></figure>
-        <figure class="g-tall reveal"><img src="assets/img/terrasse-ete.webp" alt="Déjeuner d'été en terrasse sous les parasols" loading="lazy"><figcaption>Les déjeuners d'été</figcaption></figure>
-        <figure class="reveal"><img src="assets/img/dishes/golf1.webp" alt="Golfeur en plein swing sur le parcours" loading="lazy"><figcaption>Le parcours</figcaption></figure>
-        <figure class="reveal"><img src="assets/img/dishes/vin.webp" alt="Verres de vin rouge levés pour trinquer" loading="lazy"><figcaption>Carte des vins</figcaption></figure>
+        <figure class="g-wide g-tall slow slow--pan"><img src="assets/img/terrasse-golf.webp" alt="Tables nappées de bordeaux sur la terrasse, golfeurs en arrière-plan" loading="lazy"><figcaption>La terrasse</figcaption></figure>
+        <figure class="g-tall"><img src="assets/img/terrasse-ete.webp" alt="Déjeuner d'été en terrasse sous les parasols" loading="lazy"><figcaption>Les déjeuners d'été</figcaption></figure>
+        <figure ><img src="assets/img/dishes/golf1.webp" alt="Golfeur en plein swing sur le parcours" loading="lazy"><figcaption>Le parcours</figcaption></figure>
+        <figure ><img src="assets/img/dishes/vin.webp" alt="Verres de vin rouge levés pour trinquer" loading="lazy"><figcaption>Carte des vins</figcaption></figure>
       </div>
     </div>
   </section>
@@ -303,31 +302,31 @@ def build_index():
         <div><h2 id="infos-title">Horaires, accès &amp; contact</h2></div>
       </div>
       <div class="info-grid">
-        <div class="card reveal">
-          <h3>{icon('clock')}Horaires</h3>
+        <div class="card">
+          <h3>Horaires</h3>
           <span class="status" data-status>Ouvert tous les jours</span>
           {hours_table()}
         </div>
-        <div class="card reveal">
-          <h3>{icon('phone')}Réservations</h3>
+        <div class="card">
+          <h3>Réservations</h3>
           <a class="contact-line" href="tel:{R['phone_tel']}">{icon('phone')}{R['phone_display']}</a>
           <a class="contact-line" href="tel:{R['mobile_tel']}">{icon('phone')}{R['mobile_display']}</a>
           <a class="contact-line" href="mailto:{R['email']}">{icon('mail')}{R['email']}</a>
           <a class="contact-line" href="{MAPS_LINK}" target="_blank" rel="noopener">{icon('pin')}{e(ADDRESS)}</a>
           <p style="margin-top:16px;color:var(--text-muted);font-size:.95rem">Groupes, séminaires, anniversaires ou mariage : appelez-nous pour en parler.</p>
         </div>
-        <div class="card reveal">
-          <h3>{icon('card')}Paiement &amp; services</h3>
+        <div class="card">
+          <h3>Paiement</h3>
           <ul class="tags" aria-label="Moyens de paiement">
             <li>Espèces</li><li>Carte de débit</li><li>Visa</li><li>Mastercard</li><li>Sans contact</li>
           </ul>
-          <h3 style="margin-top:28px">{icon('flag')}Sur place</h3>
+          <h3 style="margin-top:28px">Sur place</h3>
           <ul class="tags">
-            <li>Terrasse</li><li>Parking gratuit</li><li>Accès PMR</li><li>Wi-Fi</li><li>Événements privés</li><li>Mariages</li>
+            <li>Terrasse</li><li>Parking</li><li>Accès PMR</li><li>Wi-Fi</li><li>Événements privés</li><li>Mariages</li>
           </ul>
         </div>
       </div>
-      <div class="map-wrap reveal" data-map data-src="{MAPS_EMBED}">
+      <div class="map-wrap" data-map data-src="{MAPS_EMBED}">
         <div class="map-consent">
           <h3>Plan d'accès</h3>
           <p>Ce plan est fourni par Google Maps. En l'affichant, vous acceptez que Google dépose des cookies et reçoive votre adresse IP, selon sa <a href="https://policies.google.com/privacy?hl=fr" target="_blank" rel="noopener">politique de confidentialité</a>. Rien n'est chargé tant que vous n'avez pas accepté.</p>
@@ -342,10 +341,10 @@ def build_index():
   </section>
 
   <section class="container" aria-labelledby="cta-title">
-    <div class="cta reveal">
+    <div class="cta slow slow--settle">
       <img src="assets/img/dishes/entrecote.webp" alt="" loading="lazy">
       <h2 id="cta-title">Réservez votre table au Restaurant du Golf</h2>
-      <p>Déjeuner, goûter en terrasse ou apéritif au coucher du soleil : un coup de fil suffit.</p>
+      <p>Un appel suffit pour réserver, en salle ou en terrasse.</p>
       <div class="hero__actions">
         <a class="btn btn--accent" href="tel:{R['phone_tel']}">{icon('phone')}{R['phone_display']}</a>
       </div>
@@ -413,11 +412,11 @@ def build_carte():
     html += "<body>\n" + header("carte", solid=True)
     html += f"""
 <main id="contenu">
-  <section class="page-hero" aria-labelledby="carte-title">
+  <section class="page-hero slow slow--breathe" aria-labelledby="carte-title">
     <img src="assets/img/dishes/planche.webp" alt="" width="900" height="601">
     <div class="container">
       <h1 id="carte-title">La carte</h1>
-      <p>Des classiques de brasserie aux assiettes d'ailleurs, des cocktails maison aux desserts du jour. Les plats du jour sont à l'ardoise.</p>
+      <p>Tous nos plats et boissons, avec les prix. Le plat du jour est écrit à l'ardoise.</p>
       <div class="page-hero__actions">
         <a class="btn btn--accent" href="tel:{R['phone_tel']}">{icon('phone')}Réserver une table</a>
         <a class="btn btn--ghost" href="#carte-papier">{icon('download')}Carte imprimable</a>

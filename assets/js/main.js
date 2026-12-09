@@ -44,6 +44,33 @@
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && nav.classList.contains('is-open')) { closeNav(); toggle.focus(); } });
   }
 
+  /* --- Effets lents sur quelques photos (uniquement visibles à l'écran) --- */
+  var slows = document.querySelectorAll('.slow');
+  if ('IntersectionObserver' in window && !reduce) {
+    var so2 = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        en.target.classList.toggle('is-playing', en.isIntersecting);
+        if (en.isIntersecting) en.target.classList.add('is-seen');
+      });
+    }, { threshold: 0.15 });
+    slows.forEach(function (el) { so2.observe(el); });
+  } else {
+    slows.forEach(function (el) { el.classList.add('is-seen'); });
+  }
+  var par = document.querySelector('[data-parallax]');
+  if (par && !reduce) {
+    var ticking = false;
+    var move = function () {
+      var r = par.parentElement.getBoundingClientRect();
+      var mid = r.top + r.height / 2 - window.innerHeight / 2;
+      var y = Math.max(-16, Math.min(16, mid * -0.05));
+      par.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0) scale(1.1)';
+      ticking = false;
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(move); } }, { passive: true });
+    move();
+  }
+
   /* --- Apparition au scroll --- */
   var reveals = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window && !reduce) {
@@ -80,8 +107,8 @@
         today.classList.add('is-today');
         var o = toMin(today.dataset.open), c = toMin(today.dataset.close);
         var open = now.min >= o && now.min < c;
-        var label = open ? 'Ouvert maintenant · jusqu\'à ' + fmt(today.dataset.close)
-          : (now.min < o ? 'Fermé · ouvre à ' + fmt(today.dataset.open) : 'Fermé · ouvre demain à 8h');
+        var label = open ? 'Ouvert jusqu\'à ' + fmt(today.dataset.close)
+          : (now.min < o ? 'Fermé, ouvre à ' + fmt(today.dataset.open) : 'Fermé, ouvre demain à 8h');
         document.querySelectorAll('[data-status]').forEach(function (s) {
           s.textContent = label; s.classList.add(open ? 'is-open' : 'is-closed');
         });
