@@ -9,6 +9,14 @@ import sys
 from html import escape as e
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+import hashlib  # noqa: E402
+
+
+def ver(rel):
+    """Empreinte courte du fichier, pour forcer le navigateur à recharger après une modif."""
+    return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:8]
+
+
 sys.path.insert(0, str(ROOT / "tools"))
 from carte_data import RESTAURANT as R, HOURS, FOOD, KIDS, DRINKS, SIGNATURES  # noqa: E402
 
@@ -84,8 +92,8 @@ def head(title, desc, path, extra=""):
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 
 
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/fonts.css?v={ver('assets/css/fonts.css')}">
+<link rel="stylesheet" href="assets/css/styles.css?v={ver('assets/css/styles.css')}">
 {extra}
 <script>document.documentElement.classList.remove('no-js');</script>
 </head>
@@ -157,7 +165,7 @@ def footer():
     </div>
   </div>
 </footer>
-<script src="assets/js/main.js" defer></script>
+<script src="assets/js/main.js?v={ver('assets/js/main.js')}" defer></script>
 </body>
 </html>
 """

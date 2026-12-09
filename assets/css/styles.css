@@ -599,3 +599,15 @@ a, a:visited { -webkit-tap-highlight-color: rgba(233, 185, 74, .25); }
 @media (prefers-reduced-motion: reduce) {
   .kb-in img, .kb-out img, .kb-left img, .kb-right img, .kb-up img { animation: none !important; }
 }
+
+/* Mouvements lents : amplitude un peu plus marquée (réglage final) */
+.kb-in img    { animation-duration: 13s; }
+.kb-out img   { animation-duration: 15s; }
+.kb-left img  { animation-duration: 16s; }
+.kb-right img { animation-duration: 14s; }
+.kb-up img    { animation-duration: 15s; }
+@keyframes kbIn    { from { transform: scale(1.01); }                   to { transform: scale(1.11); } }
+@keyframes kbOut   { from { transform: scale(1.12); }                   to { transform: scale(1.01); } }
+@keyframes kbLeft  { from { transform: scale(1.1) translateX(3%); }     to { transform: scale(1.1) translateX(-3%); } }
+@keyframes kbRight { from { transform: scale(1.1) translateX(-3%); }    to { transform: scale(1.1) translateX(3%); } }
+@keyframes kbUp    { from { transform: scale(1.1) translateY(2.6%); }   to { transform: scale(1.1) translateY(-2.6%); } }
