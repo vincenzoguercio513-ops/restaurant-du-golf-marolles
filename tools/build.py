@@ -393,16 +393,16 @@ def build_index():
       </div>
       <div class="faq">
         <h3 id="faq-title">Questions pratiques</h3>
-        <dl aria-labelledby="faq-title">
-          <div class="faq__item"><dt>Le restaurant est-il ouvert le week-end ?</dt><dd>Oui, le Restaurant du Golf est ouvert 7 jours sur 7 : de 8h à 18h du lundi au vendredi, et de 8h à 19h30 le samedi et le dimanche.</dd></div>
-          <div class="faq__item"><dt>Comment réserver une table ?</dt><dd>Par téléphone au {R['phone_display']} ou au {R['mobile_display']}, ou par email à {R['email']}.</dd></div>
-          <div class="faq__item"><dt>Peut-on privatiser le restaurant ?</dt><dd>Oui, le restaurant accueille des événements privés et des réceptions de mariage. Contactez-nous avec la date et le nombre d'invités.</dd></div>
-          <div class="faq__item"><dt>Y a-t-il un parking ?</dt><dd>Oui, un parking en libre-service est disponible sur place.</dd></div>
-          <div class="faq__item"><dt>Le restaurant est-il accessible aux personnes à mobilité réduite ?</dt><dd>Oui, le restaurant est accessible aux personnes à mobilité réduite.</dd></div>
-          <div class="faq__item"><dt>Y a-t-il un menu enfant ?</dt><dd>Oui, à 8 € : poulet crispy, jambon, steak haché ou saucisse de Francfort avec frites, servi avec un sirop à l'eau et une boule de glace.</dd></div>
-          <div class="faq__item"><dt>Quand a lieu le happy hour ?</dt><dd>En semaine de 15h à 19h : cocktails maison à 7,90 € et cocktails sans alcool à 5,90 €.</dd></div>
-          <div class="faq__item"><dt>Quels moyens de paiement sont acceptés ?</dt><dd>Espèces, carte de débit, Visa, Mastercard et paiement sans contact.</dd></div>
-        </dl>
+        <div class="faq__list">
+          <details class="faq__item"><summary>Le restaurant est-il ouvert le week-end ?<span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__answer">Oui, le Restaurant du Golf est ouvert 7 jours sur 7 : de 8h à 18h du lundi au vendredi, et de 8h à 19h30 le samedi et le dimanche.</div></details>
+          <details class="faq__item"><summary>Comment réserver une table ?<span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__answer">Par téléphone au {R['phone_display']} ou au {R['mobile_display']}, ou par email à {R['email']}.</div></details>
+          <details class="faq__item"><summary>Peut-on privatiser le restaurant ?<span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__answer">Oui, le restaurant accueille des événements privés et des réceptions de mariage. Contactez-nous avec la date et le nombre d'invités.</div></details>
+          <details class="faq__item"><summary>Y a-t-il un parking ?<span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__answer">Oui, un parking en libre-service est disponible sur place.</div></details>
+          <details class="faq__item"><summary>Le restaurant est-il accessible aux personnes à mobilité réduite ?<span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__answer">Oui, le restaurant est accessible aux personnes à mobilité réduite.</div></details>
+          <details class="faq__item"><summary>Y a-t-il un menu enfant ?<span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__answer">Oui, à 8 € : poulet crispy, jambon, steak haché ou saucisse de Francfort avec frites, servi avec un sirop à l'eau et une boule de glace.</div></details>
+          <details class="faq__item"><summary>Quand a lieu le happy hour ?<span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__answer">En semaine de 15h à 19h : cocktails maison à 7,90 € et cocktails sans alcool à 5,90 €.</div></details>
+          <details class="faq__item"><summary>Quels moyens de paiement sont acceptés ?<span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__answer">Espèces, carte de débit, Visa, Mastercard et paiement sans contact.</div></details>
+        </div>
       </div>
       <div class="map-wrap" data-map data-src="{MAPS_EMBED}">
         <div class="map-consent">
