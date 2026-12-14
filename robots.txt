@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://restaurant-du-golf-marolles.onrender.com/sitemap.xml

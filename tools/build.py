@@ -17,6 +17,16 @@ def ver(rel):
     return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:8]
 
 
+def dims(rel):
+    """Largeur et hauteur réelles d'une image, pour réserver la place (évite les sauts de page)."""
+    try:
+        from PIL import Image
+        with Image.open(ROOT / rel) as im:
+            return f' width="{im.width}" height="{im.height}"'
+    except Exception:
+        return ""
+
+
 sys.path.insert(0, str(ROOT / "tools"))
 from carte_data import RESTAURANT as R, HOURS, FOOD, KIDS, DRINKS, SIGNATURES  # noqa: E402
 
@@ -171,13 +181,43 @@ def footer():
 """
 
 
-def jsonld():
+def price_value(txt):
+    """"12,50" -> "12.50" ; les prix multiples ('3,00 / 4,20') sont ignorés."""
+    txt = txt.strip()
+    if "/" in txt or not txt[:1].isdigit():
+        return None
+    return txt.replace(",", ".")
+
+
+def menu_schema():
+    sections = []
+    for cat in FOOD + DRINKS:
+        items = []
+        for it in cat["items"]:
+            item = {"@type": "MenuItem", "name": it[0]}
+            if it[1]:
+                item["description"] = it[1]
+            pv = price_value(it[2])
+            if pv:
+                item["offers"] = {"@type": "Offer", "price": pv, "priceCurrency": "EUR"}
+            items.append(item)
+        sections.append({"@type": "MenuSection", "name": cat["title"], "hasMenuItem": items})
+    sections.insert(7, {"@type": "MenuSection", "name": "Menu enfant", "description": KIDS["note"],
+                        "hasMenuItem": [{"@type": "MenuItem", "name": k,
+                                         "offers": {"@type": "Offer", "price": KIDS["price"].replace(",", "."), "priceCurrency": "EUR"}}
+                                        for k in KIDS["items"]]})
+    return {"@type": "Menu", "name": "La carte du Restaurant du Golf", "url": R["site_url"] + "/carte.html",
+            "inLanguage": "fr", "hasMenuSection": sections}
+
+
+def jsonld(with_menu=False):
     days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     spec = [{"@type": "OpeningHoursSpecification", "dayOfWeek": d, "opens": o, "closes": c}
             for d, (_, o, c) in zip(days, HOURS)]
     data = {
-        "@context": "https://schema.org", "@type": "Restaurant",
-        "name": R["name"], "url": R["site_url"], "telephone": R["phone_tel"], "email": R["email"],
+        "@context": "https://schema.org", "@type": "Restaurant", "@id": R["site_url"] + "/#restaurant",
+        "name": R["name"], "alternateName": "Restaurant du Golf de Marolles-en-Brie",
+        "description": "Brasserie du golf de Marolles-en-Brie (Val-de-Marne), avec salle et terrasse face au parcours. Ouvert 7 jours sur 7.", "url": R["site_url"], "telephone": R["phone_tel"], "email": R["email"],
         "image": R["site_url"] + "/assets/img/terrasse-golf.webp",
         "servesCuisine": ["Brasserie", "Française", "Burgers"], "priceRange": "€€",
         "menu": R["site_url"] + "/carte.html", "acceptsReservations": True,
@@ -188,6 +228,8 @@ def jsonld():
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True}
                            for n in ["Terrasse", "Parking", "Accès PMR", "Wi-Fi gratuit"]],
     }
+    if with_menu:
+        data["hasMenu"] = menu_schema()
     return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 
@@ -216,14 +258,14 @@ def build_index():
     cocktails = next(c for c in DRINKS if c["id"] == "cocktails")["items"][:6]
     ck = "".join(f"<li><b>{e(n)}</b><small>{e(d)}</small></li>" for n, d, *_ in cocktails)
 
-    html = head("Le Restaurant du Golf, brasserie et terrasse à Marolles-en-Brie",
-                "Brasserie du golf de Marolles-en-Brie : burgers, grillades, salades, pâtes et desserts maison, servis en terrasse face au parcours. Ouvert 7j/7 dès 8h. Réservation au 01 45 95 52 02.",
-                "", jsonld() + '\n<link rel="preload" as="image" href="assets/img/terrasse-golf.webp">')
+    html = head("Restaurant du Golf, brasserie à Marolles-en-Brie",
+                "Brasserie du golf de Marolles-en-Brie : burgers, grillades, salades et desserts maison, en terrasse face au parcours. Ouvert 7j/7 dès 8h.",
+                "", jsonld() + '\n<link rel="preload" as="image" href="assets/img/terrasse-golf.webp" imagesrcset="assets/img/terrasse-golf-900.webp 900w, assets/img/terrasse-golf.webp 1400w" imagesizes="100vw">')
     html += "<body>\n" + header("home")
     html += f"""
 <main id="contenu">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__media"><img src="assets/img/terrasse-golf.webp" alt="La terrasse du restaurant, tables dressées sous les parasols face au parcours de golf" width="1600" height="1200" fetchpriority="high"></div>
+    <div class="hero__media"><img src="assets/img/terrasse-golf.webp" srcset="assets/img/terrasse-golf-900.webp 900w, assets/img/terrasse-golf.webp 1400w" sizes="100vw" alt="La terrasse du restaurant, tables dressées sous les parasols face au parcours de golf"{dims('assets/img/terrasse-golf.webp')} fetchpriority="high"></div>
     <div class="container hero__inner">
       <p class="hero__status" data-open-status>Ouvert 7 jours sur 7 dès 8h</p>
       <h1 id="hero-title">Le Restaurant du Golf</h1>
@@ -297,15 +339,29 @@ def build_index():
         <div><h2 id="gal-title">Le lieu en photos</h2></div>
       </div>
       <div class="gallery">
-        <figure class="g-wide g-tall slow slow--pan"><img src="assets/img/terrasse-golf.webp" alt="Tables nappées de bordeaux sur la terrasse, golfeurs en arrière-plan" loading="lazy"><figcaption>La terrasse</figcaption></figure>
-        <figure class="g-tall"><img src="assets/img/terrasse-ete.webp" alt="Déjeuner d'été en terrasse sous les parasols" loading="lazy"><figcaption>Les déjeuners d'été</figcaption></figure>
-        <figure class="slow kb-right"><img src="assets/img/dishes/golf1.webp" alt="Golfeur en plein swing sur le parcours" loading="lazy"><figcaption>Le parcours</figcaption></figure>
-        <figure class="slow kb-out"><img src="assets/img/dishes/vin.webp" alt="Verres de vin rouge levés pour trinquer" loading="lazy"><figcaption>Carte des vins</figcaption></figure>
+        <figure class="g-wide g-tall slow slow--pan"><img src="assets/img/terrasse-golf.webp" alt="Tables nappées de bordeaux sur la terrasse, golfeurs en arrière-plan"{dims('assets/img/terrasse-golf.webp')} loading="lazy"><figcaption>La terrasse</figcaption></figure>
+        <figure class="g-tall"><img src="assets/img/terrasse-ete.webp" alt="Déjeuner d'été en terrasse sous les parasols"{dims('assets/img/terrasse-ete.webp')} loading="lazy"><figcaption>Les déjeuners d'été</figcaption></figure>
+        <figure class="slow kb-right"><img src="assets/img/dishes/golf1.webp" alt="Golfeur en plein swing sur le parcours"{dims('assets/img/dishes/golf1.webp')} loading="lazy"><figcaption>Le parcours</figcaption></figure>
+        <figure class="slow kb-out"><img src="assets/img/dishes/vin.webp" alt="Verres de vin rouge levés pour trinquer"{dims('assets/img/dishes/vin.webp')} loading="lazy"><figcaption>Carte des vins</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <section class="section" id="infos" aria-labelledby="infos-title" style="padding-top:0">
+  <section class="section band" id="evenements" aria-labelledby="evt-title">
+    <div class="container evt">
+      <div>
+        <h2 id="evt-title">Privatisation, mariages et événements privés</h2>
+        <p class="lead">Le Restaurant du Golf accueille des événements privés et des réceptions de mariage à Marolles-en-Brie, dans sa salle ouverte sur la verdure et sur sa terrasse face au parcours.</p>
+        <p>Anniversaire, repas de famille, mariage : appelez-nous ou écrivez-nous en précisant la date et le nombre d'invités, nous vous répondrons sur les disponibilités.</p>
+      </div>
+      <div class="evt__actions">
+        <a class="btn btn--accent" href="tel:{R['phone_tel']}">{icon('phone')}{R['phone_display']}</a>
+        <a class="btn btn--ghost" href="mailto:{R['email']}?subject=Demande%20de%20privatisation">{icon('mail')}Écrire au restaurant</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="infos" aria-labelledby="infos-title">
     <div class="container">
       <div class="section-head">
         <div><h2 id="infos-title">Horaires, accès &amp; contact</h2></div>
@@ -322,7 +378,7 @@ def build_index():
           <a class="contact-line" href="tel:{R['mobile_tel']}">{icon('phone')}{R['mobile_display']}</a>
           <a class="contact-line" href="mailto:{R['email']}">{icon('mail')}{R['email']}</a>
           <a class="contact-line" href="{MAPS_LINK}" target="_blank" rel="noopener">{icon('pin')}{e(ADDRESS)}</a>
-          <p style="margin-top:16px;color:var(--text-muted);font-size:.95rem">Groupes, séminaires, anniversaires ou mariage : appelez-nous pour en parler.</p>
+          <p style="margin-top:16px;color:var(--text-muted);font-size:.95rem">Groupes, anniversaires ou mariage : appelez-nous pour en parler.</p>
         </div>
         <div class="card">
           <h3>Paiement</h3>
@@ -334,6 +390,19 @@ def build_index():
             <li>Terrasse</li><li>Parking</li><li>Accès PMR</li><li>Wi-Fi</li><li>Événements privés</li><li>Mariages</li>
           </ul>
         </div>
+      </div>
+      <div class="faq">
+        <h3 id="faq-title">Questions pratiques</h3>
+        <dl aria-labelledby="faq-title">
+          <div class="faq__item"><dt>Le restaurant est-il ouvert le week-end ?</dt><dd>Oui, le Restaurant du Golf est ouvert 7 jours sur 7 : de 8h à 18h du lundi au vendredi, et de 8h à 19h30 le samedi et le dimanche.</dd></div>
+          <div class="faq__item"><dt>Comment réserver une table ?</dt><dd>Par téléphone au {R['phone_display']} ou au {R['mobile_display']}, ou par email à {R['email']}.</dd></div>
+          <div class="faq__item"><dt>Peut-on privatiser le restaurant ?</dt><dd>Oui, le restaurant accueille des événements privés et des réceptions de mariage. Contactez-nous avec la date et le nombre d'invités.</dd></div>
+          <div class="faq__item"><dt>Y a-t-il un parking ?</dt><dd>Oui, un parking en libre-service est disponible sur place.</dd></div>
+          <div class="faq__item"><dt>Le restaurant est-il accessible aux personnes à mobilité réduite ?</dt><dd>Oui, le restaurant est accessible aux personnes à mobilité réduite.</dd></div>
+          <div class="faq__item"><dt>Y a-t-il un menu enfant ?</dt><dd>Oui, à 8 € : poulet crispy, jambon, steak haché ou saucisse de Francfort avec frites, servi avec un sirop à l'eau et une boule de glace.</dd></div>
+          <div class="faq__item"><dt>Quand a lieu le happy hour ?</dt><dd>En semaine de 15h à 19h : cocktails maison à 7,90 € et cocktails sans alcool à 5,90 €.</dd></div>
+          <div class="faq__item"><dt>Quels moyens de paiement sont acceptés ?</dt><dd>Espèces, carte de débit, Visa, Mastercard et paiement sans contact.</dd></div>
+        </dl>
       </div>
       <div class="map-wrap" data-map data-src="{MAPS_EMBED}">
         <div class="map-consent">
@@ -351,7 +420,7 @@ def build_index():
 
   <section class="container" aria-labelledby="cta-title">
     <div class="cta slow slow--settle">
-      <img src="assets/img/dishes/entrecote.webp" alt="" loading="lazy">
+      <img src="assets/img/dishes/entrecote.webp" alt=""{dims('assets/img/dishes/entrecote.webp')} loading="lazy">
       <h2 id="cta-title">Réservez votre table au Restaurant du Golf</h2>
       <p>Un appel suffit pour réserver, en salle ou en terrasse.</p>
       <div class="hero__actions">
@@ -389,7 +458,7 @@ def section_html(cat, show_img=True):
     kb = _KB_CYCLE[_kb_i[0] % len(_KB_CYCLE)]
     if has_img:
         _kb_i[0] += 1
-    visual = (f'<figure class="menu-visual slow {kb}"><img src="{cat["img"]}" alt="{e(cat.get("caption", cat["title"]))}" loading="lazy">'
+    visual = (f'<figure class="menu-visual slow {kb}"><img src="{cat["img"]}" alt="{e(cat.get("caption", cat["title"]))}"{dims(cat["img"])} loading="lazy">'
               f'<figcaption>{e(cat.get("caption", ""))}</figcaption></figure>') if has_img else ""
     items = "".join(item_html(i) for i in cat["items"])
     return f"""
@@ -424,14 +493,14 @@ def build_carte():
 
     html = head("La carte du Restaurant du Golf, Marolles-en-Brie",
                 "La carte complète du Restaurant du Golf : entrées, club, salades, plats, burgers, pâtes, desserts, menu enfant, cocktails, vins et boissons. Prix et descriptions.",
-                "carte.html", jsonld())
+                "carte.html", jsonld(with_menu=True))
     html += "<body>\n" + header("carte", solid=True)
     html += f"""
 <main id="contenu">
   <section class="page-hero slow slow--breathe" aria-labelledby="carte-title">
     <img src="assets/img/dishes/planche.webp" alt="" width="900" height="601">
     <div class="container">
-      <h1 id="carte-title">La carte</h1>
+      <h1 id="carte-title">La carte du Restaurant du Golf</h1>
       <p>Tous nos plats et boissons, avec les prix. Le plat du jour est écrit à l'ardoise.</p>
       <div class="page-hero__actions">
         <a class="btn btn--accent" href="tel:{R['phone_tel']}">{icon('phone')}Réserver une table</a>
@@ -468,7 +537,7 @@ def build_carte():
         </div>
         <p style="margin-top:20px;color:var(--text-muted);font-size:.92rem">Prix nets en euros, service compris. Les photographies sont des suggestions de présentation. Liste des allergènes disponible sur demande.</p>
       </div>
-      <a href="assets/carte-restaurant-du-golf.jpg" target="_blank" rel="noopener" aria-label="Agrandir la carte papier"><img src="assets/carte-restaurant-du-golf.jpg" alt="Carte papier du Restaurant du Golf : boissons, entrées, plats, burgers, desserts" loading="lazy" width="1170" height="1683"></a>
+      <a href="assets/carte-restaurant-du-golf.jpg" target="_blank" rel="noopener" aria-label="Agrandir la carte papier"><img src="assets/img/carte-papier.webp" alt="Carte papier du Restaurant du Golf : boissons, entrées, plats, burgers, desserts" loading="lazy"{dims('assets/img/carte-papier.webp')}></a>
     </div>
   </section>
 </main>
@@ -477,7 +546,46 @@ def build_carte():
     (ROOT / "carte.html").write_text(html, encoding="utf-8")
 
 
+def build_crawl_files():
+    import datetime
+    today = datetime.date.today().isoformat()
+    base = R["site_url"].rstrip("/")
+    urls = [("/", "1.0"), ("/carte.html", "0.9")]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sm += [f"  <url><loc>{base}{u}</loc><lastmod>{today}</lastmod><priority>{pr}</priority></url>" for u, pr in urls]
+    sm.append("</urlset>")
+    (ROOT / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
+
+    def fmt(t):
+        return t.replace(":", "h").replace("h00", "h").lstrip("0")
+    hours = "\n".join(f"- {d} : {fmt(o)} à {fmt(c)}" for d, o, c in HOURS)
+    lines = [f"# {R['name']}", "",
+             f"> Brasserie du golf de Marolles-en-Brie (94440, Val-de-Marne), avec salle et terrasse face au parcours. Ouvert 7 jours sur 7.", "",
+             "## Infos pratiques", "",
+             f"- Adresse : {R['street']}, {R['zip']} {R['city']}, France",
+             f"- Téléphone : {R['phone_display']} (aussi {R['mobile_display']})",
+             f"- Email : {R['email']}",
+             "- Services : terrasse, parking en libre-service, accès PMR, Wi-Fi gratuit, événements privés, réceptions de mariage",
+             "- Paiement : espèces, carte de débit, Visa, Mastercard, sans contact",
+             "- Happy hour : en semaine de 15h à 19h, cocktail 7,90 €, sans alcool 5,90 €", "",
+             "## Horaires", "", hours, "",
+             "## Pages", "",
+             f"- [Accueil]({base}/) : le lieu, plats recommandés, happy hour, horaires, accès, privatisation",
+             f"- [La carte]({base}/carte.html) : tous les plats et boissons avec leurs prix", "",
+             "## Carte (extrait des prix)", ""]
+    for cat in FOOD:
+        lines.append(f"### {cat['title']}")
+        lines += [f"- {it[0]} : {it[2]} €" for it in cat["items"]]
+        lines.append("")
+    lines.append(f"### Menu enfant : {KIDS['price']} €")
+    lines += [f"- {k}" for k in KIDS["items"]]
+    (ROOT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     build_index()
     build_carte()
+    build_crawl_files()
     print("OK : index.html et carte.html générés")
