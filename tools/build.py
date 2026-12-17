@@ -414,6 +414,7 @@ def build_index():
           </div>
           <p class="map-consent__note">{e(ADDRESS)}</p>
         </div>
+        <button class="map-hide" type="button" data-map-hide>Masquer la carte et retirer mon accord</button>
       </div>
     </div>
   </section>

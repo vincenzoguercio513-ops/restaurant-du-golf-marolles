@@ -654,3 +654,9 @@ a, a:visited { -webkit-tap-highlight-color: rgba(233, 185, 74, .25); }
 .faq__item::details-content { block-size: 0; overflow: hidden; transition: block-size var(--dur) var(--ease-out), content-visibility var(--dur) allow-discrete; }
 .faq__item[open]::details-content { block-size: auto; }
 @media (prefers-reduced-motion: reduce) { .faq__item::details-content { transition: none; } }
+
+/* Bouton pour retirer l'accord, posé sur la carte une fois chargée */
+.map-hide { display: none; position: absolute; z-index: 2; left: 12px; bottom: 12px; padding: 10px 14px; min-height: 44px;
+  border: 0; border-radius: var(--radius-sm); background: var(--fairway-900); color: var(--cream-50); font: 600 .9rem/1.2 var(--font-body); cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.map-hide:hover { background: var(--fairway-700); }
+.map-wrap.is-loaded .map-hide { display: block; }

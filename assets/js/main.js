@@ -186,8 +186,16 @@
 
   /* --- Google Maps : rien n'est chargé sans accord explicite --- */
   var KEY = 'rdg-consent-gmaps';
-  function getConsent() { try { return localStorage.getItem(KEY) === 'oui'; } catch (e) { return false; } }
-  function setConsent(v) { try { v ? localStorage.setItem(KEY, 'oui') : localStorage.removeItem(KEY); } catch (e) {} }
+  var MAX_AGE = 1000 * 60 * 60 * 24 * 182; /* l'accord expire au bout de 6 mois, puis on redemande */
+  function getConsent() {
+    try {
+      var t = parseInt(localStorage.getItem(KEY), 10);
+      if (t && Date.now() - t < MAX_AGE) return true;
+      localStorage.removeItem(KEY); /* ancien format ou accord expiré */
+    } catch (e) {}
+    return false;
+  }
+  function setConsent(v) { try { v ? localStorage.setItem(KEY, String(Date.now())) : localStorage.removeItem(KEY); } catch (e) {} }
   var mapBox = document.querySelector('[data-map]');
   function loadMap() {
     if (!mapBox || mapBox.querySelector('iframe')) return;
@@ -204,16 +212,20 @@
     var accept = mapBox.querySelector('[data-map-accept]');
     if (accept) accept.addEventListener('click', function () { setConsent(true); loadMap(); });
   }
+  function revoke() {
+    setConsent(false);
+    if (mapBox) {
+      var f = mapBox.querySelector('iframe');
+      if (f) f.remove();
+      mapBox.classList.remove('is-loaded');
+    }
+  }
+  if (mapBox) {
+    var hide = mapBox.querySelector('[data-map-hide]');
+    if (hide) hide.addEventListener('click', revoke);
+  }
   document.querySelectorAll('[data-map-revoke]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      setConsent(false);
-      if (mapBox) {
-        var f = mapBox.querySelector('iframe');
-        if (f) f.remove();
-        mapBox.classList.remove('is-loaded');
-      }
-      btn.textContent = 'Accord retiré';
-    });
+    btn.addEventListener('click', function () { revoke(); btn.textContent = 'Accord retiré'; });
   });
 
   var y = document.querySelector('[data-year]');
